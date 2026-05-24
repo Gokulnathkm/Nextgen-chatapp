@@ -36,9 +36,11 @@ initializeSocket(server);
 startAgenda();
 
 // --- Security Middlewares ---
-app.use(helmet());
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:4200",
+    origin: [
+        "http://localhost:4200",
+        "https://nextgen-chatapp.vercel.app"
+    ],
     credentials: true
 }));
 app.use(express.json());
