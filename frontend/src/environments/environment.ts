@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5001/api',
-  socketUrl: 'http://localhost:5001',
+  apiUrl: 'https://nextgen-chat-backend-647w.onrender.com/api',
+  socketUrl: 'https://nextgen-chat-backend-647w.onrender.com',
   // Optional TURN server (recommended for production NAT traversal).
   // Fill these with your provider/coturn credentials.
   turnUrl: '',              // e.g., 'turn:turn.yourdomain.com:3478'
