@@ -1,0 +1,12 @@
+<!-- avatar-picker.component.html -->
+<div class="relative w-32 h-32">
+    <!--
+      FIX: Added a fallback to a default image URL.
+      If `previewUrl` is null, it tries `currentAvatar`.
+      If `currentAvatar` is also null or undefined, it uses the pravatar.cc URL.
+      This ensures the [src] attribute always receives a valid string.
+    -->
+    <img [src]="getAvatarUrl()" alt="User Avatar" class="rounded-full w-full h-full object-cover border-4 border-gray-200">
+
+    <!-- Avatar is now automatically generated from pravatar.cc, no upload needed -->
+</div>

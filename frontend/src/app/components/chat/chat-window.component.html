@@ -1,0 +1,426 @@
+<!-- chat-window.component.html - Redesigned -->
+<div class="flex h-screen bg-gradient-to-br from-gray-50 to-gray-100 antialiased">
+  <div class="flex flex-row h-full w-full overflow-hidden">
+
+    <!-- Modern Sidebar -->
+    <div class="flex flex-col w-80 lg:w-96 bg-white shadow-2xl relative z-20 transition-all duration-300 md:relative absolute md:translate-x-0"
+         [ngClass]="{'translate-x-0': isSidebarOpen, '-translate-x-full': !isSidebarOpen}">
+
+      <!-- Sidebar Header -->
+      <div class="p-6 bg-gradient-to-r from-indigo-600 to-purple-600 relative overflow-hidden">
+        <div class="absolute inset-0 bg-white/5"></div>
+        <div class="relative flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-3">
+            <div class="flex items-center justify-center rounded-2xl text-white bg-white/20 backdrop-blur-sm h-12 w-12 shadow-lg transform hover:scale-110 transition-transform duration-300">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-white font-bold text-xl">NextGen Chat</h2>
+              <p class="text-white/70 text-xs">Stay connected</p>
+            </div>
+          </div>
+          <button (click)="toggleSidebar()" class="md:hidden text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- User Profile Card -->
+        <div class="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 shadow-lg hover:bg-white/15 transition-all duration-300">
+          <div class="flex items-center space-x-3">
+            <div class="relative">
+              <img [src]="currentUser?.avatar | imageUrl:currentUser?.username" alt="Avatar" class="h-14 w-14 rounded-full object-cover ring-4 ring-white/30" />
+              <div class="absolute bottom-0 right-0 h-4 w-4 bg-green-400 border-2 border-white rounded-full"></div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-white font-semibold truncate">{{ currentUser?.username }}</div>
+              <div class="text-white/70 text-xs truncate">{{ currentUser?.email }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversations Section -->
+      <div class="flex-1 overflow-hidden flex flex-col p-4">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Messages</h3>
+          <div class="flex items-center space-x-2">
+            <button (click)="openNewChatModal()"
+                    class="flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white h-8 w-8 rounded-full shadow-lg transform hover:scale-110 transition-all duration-300"
+                    title="New chat">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+            </button>
+            <span class="flex items-center justify-center bg-indigo-100 text-indigo-600 h-6 px-2 rounded-full text-xs font-semibold">
+              {{ (rooms$ | async)?.length ?? 0 }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Room List -->
+        <div class="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+          <button *ngFor="let room of (rooms$ | async); trackBy: trackByRoomId"
+                  (click)="selectRoom(room)"
+                  class="w-full flex items-center space-x-3 p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 group relative"
+                  [class.bg-gradient-to-r]="selectedRoom?._id === room._id"
+                  [class.from-indigo-50]="selectedRoom?._id === room._id"
+                  [class.to-purple-50]="selectedRoom?._id === room._id"
+                  [class.shadow-md]="selectedRoom?._id === room._id">
+
+            <!-- Avatar -->
+            <div class="relative flex-shrink-0">
+              <ng-container *ngIf="room.isPrivate">
+                <ng-container *ngIf="(room.participants | filterCurrentUser:currentUser?.id)[0] as otherUser">
+                  <img [src]="otherUser.avatar | imageUrl:otherUser.username" alt="Avatar" class="h-12 w-12 rounded-full object-cover ring-2 ring-gray-200 group-hover:ring-indigo-300 transition-all">
+                  <div class="absolute bottom-0 right-0 h-3 w-3 bg-green-400 border-2 border-white rounded-full"></div>
+                </ng-container>
+              </ng-container>
+
+              <div *ngIf="!room.isPrivate" class="h-12 w-12 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                {{ room.name ? room.name[0].toUpperCase() : '?' }}
+              </div>
+            </div>
+
+            <!-- Room Info -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-gray-800 truncate group-hover:text-indigo-600 transition-colors">
+                  {{ room.name ?? 'Chat' }}
+                </h4>
+                <span class="text-xs text-gray-400">2m</span>
+              </div>
+              <p class="text-sm text-gray-500 truncate">Last message preview...</p>
+            </div>
+
+            <!-- Unread badge -->
+            <div class="absolute top-2 right-2 h-2 w-2 bg-indigo-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </button>
+
+          <div *ngIf="!(rooms$ | async)?.length" class="text-center py-8 text-gray-400">
+            <svg class="w-16 h-16 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+            </svg>
+            <p class="text-sm">No conversations yet</p>
+            <p class="text-xs mt-1">Click + to start chatting</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="flex-1 flex flex-col relative">
+      <!-- Mobile menu button -->
+      <button (click)="toggleSidebar()" class="md:hidden absolute top-4 left-4 z-10 bg-white p-2 rounded-lg shadow-lg">
+        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+      <!-- Empty State -->
+      <div *ngIf="!selectedRoom" class="flex-1 flex items-center justify-center p-6">
+        <div class="text-center animate-fade-in">
+          <div class="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-full mb-6">
+            <svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-2">Welcome to NextGen Chat</h3>
+          <p class="text-gray-500 mb-6">Select a conversation to start messaging</p>
+          <button (click)="openNewChatModal()" class="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 transform hover:scale-105 transition-all duration-300 shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span>Start New Chat</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Content -->
+      <div *ngIf="selectedRoom" class="flex-1 flex flex-col bg-white m-4 rounded-3xl shadow-xl overflow-hidden">
+        <!-- Chat Header -->
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ng-container *ngIf="selectedRoom.isPrivate">
+              <ng-container *ngIf="(selectedRoom.participants | filterCurrentUser:currentUser?.id)[0] as otherUser">
+                <img [src]="otherUser.avatar | imageUrl:otherUser.username" alt="Avatar" class="h-10 w-10 rounded-full object-cover ring-2 ring-white/30">
+                <div>
+                  <h3 class="text-white font-semibold">{{ selectedRoom.name }}</h3>
+                  <p class="text-white/70 text-xs">Active now</p>
+                </div>
+              </ng-container>
+            </ng-container>
+            <div *ngIf="!selectedRoom.isPrivate">
+              <h3 class="text-white font-semibold">{{ selectedRoom.name }}</h3>
+              <p class="text-white/70 text-xs">{{ selectedRoom.participants?.length }} members</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center space-x-2">
+            <button (click)="startVideoCall()"
+                    [disabled]="!selectedRoom"
+                    class="p-2 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Video call">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+            <button (click)="startAudioCall()"
+                    [disabled]="!selectedRoom"
+                    class="p-2 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Voice call">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+              </svg>
+            </button>
+            <button (click)="openGame('tic-tac-toe')" class="p-2 hover:bg-white/20 rounded-lg transition-colors" title="Play game">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Invitation Alert -->
+        <div *ngIf="incomingInvitation" class="mx-4 mt-4 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-yellow-400 rounded-lg shadow-md animate-slide-down">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="flex-shrink-0">
+                <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="font-semibold text-gray-800">Game Invitation!</p>
+                <p class="text-sm text-gray-600">{{ incomingInvitation.from }} invited you to play {{ incomingInvitation.gameType }}</p>
+              </div>
+            </div>
+            <div class="flex space-x-2">
+              <button (click)="acceptInvitation()" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-all transform hover:scale-105">
+                Accept
+              </button>
+              <button (click)="declineInvitation()" class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-medium transition-all transform hover:scale-105">
+                Decline
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Launcher Card (inside chat content, after invitation alert) -->
+        <div *ngIf="selectedRoom && !incomingInvitation && !pendingInvitation" 
+             class="mx-4 mt-2">
+            <button (click)="openGame('tic-tac-toe')"
+                    class="w-full flex items-center gap-3 p-3 bg-gradient-to-r from-indigo-50 to-purple-50 
+                           hover:from-indigo-100 hover:to-purple-100 rounded-xl border border-indigo-200/50 
+                           transition-all duration-300 group shadow-sm hover:shadow">
+                <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                    <span class="text-xl">🎮</span>
+                </div>
+                <div class="text-left">
+                    <p class="font-semibold text-gray-800 text-sm">Start Tic-Tac-Toe</p>
+                    <p class="text-xs text-gray-500">Challenge your friend to a game!</p>
+                </div>
+                <svg class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 ml-auto transform group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div #messageContainer class="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-gray-50 to-white custom-scrollbar">
+          <app-message *ngFor="let message of messages; trackBy: trackByMessageId"
+                       [message]="message"
+                       [isCurrentUser]="isMessageFromCurrentUser(message)"
+                       class="animate-message-appear"></app-message>
+
+          <!-- Typing Indicator -->
+          <div *ngIf="typingUsers.length > 0" class="flex items-center space-x-2 px-4 py-2 animate-pulse">
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+            </div>
+            <span class="text-sm text-gray-500 italic">{{ typingUsersText }} typing...</span>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 bg-white border-t border-gray-100">
+          <form [formGroup]="messageForm" (ngSubmit)="sendMessage()" class="flex items-end space-x-3">
+            <button type="button" class="flex-shrink-0 p-3 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all duration-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </button>
+
+            <button type="button" class="flex-shrink-0 p-3 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all duration-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+              </svg>
+            </button>
+
+            <div class="flex-1 relative">
+              <input
+                type="text"
+                formControlName="content"
+                placeholder="Type your message..."
+                (input)="onTyping()"
+                class="w-full px-4 py-3 bg-gray-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all duration-300 pr-12"
+                autocomplete="off"
+              />
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="messageForm.invalid"
+              class="flex-shrink-0 p-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Modal -->
+  <app-call-modal-video
+    [callState]="callState"
+    (acceptCall)="acceptCall()"
+    (rejectCall)="rejectCall()"
+    (endCall)="endCall()"
+    (toggleMute)="toggleMute()"
+    (toggleVideo)="toggleVideo()">
+  </app-call-modal-video>
+
+  <!-- New Chat Modal -->
+  <app-modal title="Start New Conversation" [isOpen]="isNewChatModalOpen" (closed)="closeNewChatModal()">
+    <div class="p-2">
+      <div class="relative mb-4">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <input
+          type="text"
+          placeholder="Search users..."
+          [(ngModel)]="searchTerm"
+          (input)="searchUsers()"
+          class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all"
+        />
+      </div>
+
+      <div class="max-h-96 overflow-y-auto custom-scrollbar">
+        <div *ngIf="isLoadingUsers" class="text-center py-8">
+          <svg class="animate-spin h-8 w-8 text-indigo-600 mx-auto" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="mt-2 text-gray-500">Loading users...</p>
+        </div>
+
+        <div *ngIf="!isLoadingUsers" class="space-y-2">
+          <button
+            *ngFor="let user of filteredUsers"
+            (click)="startNewChat(user)"
+            class="w-full flex items-center space-x-3 p-3 hover:bg-indigo-50 rounded-xl transition-all duration-200 group">
+            <img [src]="user.avatar | imageUrl:user.username" alt="avatar" class="w-12 h-12 rounded-full object-cover ring-2 ring-gray-200 group-hover:ring-indigo-300 transition-all">
+            <div class="flex-1 text-left">
+              <p class="font-semibold text-gray-800 group-hover:text-indigo-600 transition-colors">{{ user.username }}</p>
+              <p class="text-xs text-gray-500">Click to chat</p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transform group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div *ngIf="!isLoadingUsers && filteredUsers.length === 0 && allUsers.length > 0" class="text-center py-8">
+          <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <p class="text-gray-500">No users found</p>
+        </div>
+
+        <div *ngIf="!isLoadingUsers && allUsers.length === 0" class="text-center py-8">
+          <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+          <p class="text-gray-500">No users available</p>
+        </div>
+
+        <div *ngIf="pendingInvitation" class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+          <div class="flex items-center space-x-2">
+            <svg class="animate-spin h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-sm text-blue-800">Waiting for {{ pendingInvitation.targetUserId }} to accept {{ pendingInvitation.gameType }}...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </app-modal>
+</div>
+
+<style>
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #CBD5E0;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #A0AEC0;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes message-appear {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}
+
+.animate-message-appear {
+  animation: message-appear 0.3s ease-out;
+}
+
+@media (max-width: 768px) {
+  .md\:translate-x-0 {
+    transform: translateX(0);
+  }
+
+  .-translate-x-full {
+    transform: translateX(-100%);
+  }
+}
+</style>

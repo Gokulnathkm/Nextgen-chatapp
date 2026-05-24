@@ -1,0 +1,171 @@
+<!-- game-hub.component.html -->
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto space-y-12">
+    
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 rounded-3xl p-8 md:p-12 text-white shadow-2xl relative overflow-hidden">
+      <div class="absolute inset-0 opacity-20">
+        <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px);"></div>
+      </div>
+      <div class="relative z-10 max-w-2xl">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-4 flex items-center gap-4">
+          <span class="text-5xl">🎮</span> Games Hub
+        </h1>
+        <p class="text-lg md:text-xl text-indigo-100 mb-8">
+          Challenge your friends to real-time multiplayer games right inside the chat platform. Or practice offline to sharpen your skills.
+        </p>
+      </div>
+    </div>
+
+    <!-- Available Games Grid -->
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Available Games</h2>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Tic-Tac-Toe Card -->
+        <div class="bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 group">
+          <div class="h-48 bg-gradient-to-br from-blue-400 to-indigo-600 relative flex items-center justify-center overflow-hidden">
+            <!-- Decorative Grid -->
+            <div class="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 p-8 opacity-20">
+              <div class="bg-white rounded-lg"></div><div class="bg-white rounded-lg"></div><div class="bg-white rounded-lg"></div>
+              <div class="bg-white rounded-lg"></div><div class="bg-white rounded-lg"></div><div class="bg-white rounded-lg"></div>
+              <div class="bg-white rounded-lg"></div><div class="bg-white rounded-lg"></div><div class="bg-white rounded-lg"></div>
+            </div>
+            <!-- Icon -->
+            <div class="relative z-10 text-white text-6xl font-bold drop-shadow-lg flex items-center gap-4">
+              <span class="text-blue-200">X</span>
+              <span class="text-pink-300">O</span>
+            </div>
+          </div>
+          <div class="p-8">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-2xl font-bold text-gray-900">Tic-Tac-Toe</h3>
+              <span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full uppercase tracking-wide">Classic</span>
+            </div>
+            <p class="text-gray-600 mb-6">
+              The classic game of X's and O's. Play locally on the same device or invite a friend from any chat room.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a routerLink="/games/tic-tac-toe/local" class="flex-1 text-center py-3 px-4 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl font-semibold transition-colors">
+                Play Local
+              </a>
+              <a routerLink="/chat" class="flex-1 text-center py-3 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-semibold transition-colors shadow-md hover:shadow-lg">
+                Invite Friend
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coming Soon Card -->
+        <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-3xl overflow-hidden flex flex-col items-center justify-center p-8 text-center opacity-70">
+          <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-4">
+            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-700 mb-2">More Games Soon</h3>
+          <p class="text-gray-500 text-sm">Chess, Checkers, and more multiplayer games are coming to the platform.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game History -->
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+      <div class="p-6 md:p-8 border-b border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Game History
+          </h2>
+          <p class="text-gray-500 text-sm mt-1">Your recent multiplayer matches</p>
+        </div>
+        
+        <!-- Pagination controls if needed -->
+        <div class="flex gap-2" *ngIf="totalPages > 1">
+          <button (click)="prevPage()" [disabled]="currentPage === 1" class="p-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <span class="py-2 px-4 text-sm font-medium text-gray-600 bg-gray-50 rounded-lg">Page {{ currentPage }} of {{ totalPages }}</span>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="p-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 md:p-8">
+        <div *ngIf="isLoadingHistory" class="flex justify-center py-12">
+          <svg class="animate-spin h-10 w-10 text-indigo-600" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+
+        <div *ngIf="!isLoadingHistory && gameHistory.length === 0" class="text-center py-16 px-4">
+          <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-10 h-10 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-medium text-gray-900 mb-1">No games played yet</h3>
+          <p class="text-gray-500">Go to a chat room and invite a friend to play!</p>
+          <a routerLink="/chat" class="inline-block mt-4 text-indigo-600 font-semibold hover:text-indigo-800 transition-colors">Go to Chat &rarr;</a>
+        </div>
+
+        <div *ngIf="!isLoadingHistory && gameHistory.length > 0" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-sm font-semibold text-gray-500 border-b border-gray-200">
+                <th class="pb-3 px-4">Game</th>
+                <th class="pb-3 px-4">Players</th>
+                <th class="pb-3 px-4">Status</th>
+                <th class="pb-3 px-4">Winner</th>
+                <th class="pb-3 px-4 text-right">Date</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm">
+              <tr *ngFor="let game of gameHistory" class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                <td class="py-4 px-4 font-medium text-gray-900 capitalize flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">
+                    {{ game.gameType === 'tic-tac-toe' ? 'T' : 'G' }}
+                  </span>
+                  {{ game.gameType.replace('-', ' ') }}
+                </td>
+                <td class="py-4 px-4">
+                  <div class="flex -space-x-2">
+                    <img *ngFor="let player of game.players" [src]="player.avatar | imageUrl:player.username" [title]="player.username" class="w-8 h-8 rounded-full border-2 border-white" alt="Player">
+                  </div>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="px-2.5 py-1 text-xs font-medium rounded-full"
+                        [ngClass]="{
+                          'bg-green-100 text-green-800': game.status === 'active',
+                          'bg-gray-100 text-gray-800': game.status === 'finished',
+                          'bg-red-100 text-red-800': game.status === 'cancelled'
+                        }">
+                    {{ game.status }}
+                  </span>
+                </td>
+                <td class="py-4 px-4 font-medium" [ngClass]="{'text-indigo-600': game.winner}">
+                  <span *ngIf="game.winner" class="flex items-center gap-2">
+                    <img [src]="game.winner.avatar | imageUrl:game.winner.username" class="w-6 h-6 rounded-full" alt="">
+                    {{ game.winner.username }}
+                  </span>
+                  <span *ngIf="!game.winner && game.status === 'finished' && game.currentState?.isDraw" class="text-gray-500">Draw</span>
+                  <span *ngIf="!game.winner && game.status !== 'finished'" class="text-gray-400">-</span>
+                </td>
+                <td class="py-4 px-4 text-right text-gray-500 whitespace-nowrap">
+                  {{ game.createdAt | date:'mediumDate' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>

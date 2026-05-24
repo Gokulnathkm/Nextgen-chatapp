@@ -1,0 +1,157 @@
+<!-- header.component.html - Redesigned -->
+<header class="bg-white/80 backdrop-blur-lg shadow-lg sticky top-0 z-50 border-b border-gray-100">
+    <nav class="container mx-auto px-4 py-4">
+        <div class="flex items-center justify-between">
+            <!-- Logo/Brand -->
+            <a class="flex items-center space-x-3 group" routerLink="/">
+                <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-lg transform group-hover:scale-110 transition-all duration-300">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    NextGen Chat
+                </span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center space-x-1">
+                <ng-container *ngIf="isLoggedIn; else loggedOut">
+                    <a routerLink="/chat" 
+                       routerLinkActive="bg-indigo-50 text-indigo-600"
+                       class="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-300 flex items-center space-x-2 group">
+                        <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <span>Chat</span>
+                    </a>
+                    
+                    <a routerLink="/events" 
+                       routerLinkActive="bg-indigo-50 text-indigo-600"
+                       class="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-300 flex items-center space-x-2 group">
+                        <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Events</span>
+                    </a>
+                    
+                    <a routerLink="/games" 
+                       routerLinkActive="bg-indigo-50 text-indigo-600"
+                       class="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-300 flex items-center space-x-2 group">
+                        <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Games</span>
+                    </a>
+                    
+                    <a *ngIf="(currentUser$ | async)?._id"
+                       [routerLink]="['/profile', (currentUser$ | async)?._id]"
+                       routerLinkActive="bg-indigo-50 text-indigo-600"
+                       class="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-300 flex items-center space-x-2 group">
+                        <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span>Profile</span>
+                    </a>
+                    
+                    <div class="w-px h-6 bg-gray-200 mx-2"></div>
+                    
+                    <button (click)="logout()" 
+                            class="px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-xl transition-all duration-300 flex items-center space-x-2 group">
+                        <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </ng-container>
+                
+                <ng-template #loggedOut>
+                    <a routerLink="/login" 
+                       class="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all duration-300">
+                        Login
+                    </a>
+                    <a routerLink="/register" 
+                       class="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                        Sign Up
+                    </a>
+                </ng-template>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button (click)="toggleMobileMenu()" class="md:hidden p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
+                <svg *ngIf="!isMobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <svg *ngIf="isMobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div *ngIf="isMobileMenuOpen" class="md:hidden mt-4 pb-4 space-y-2 animate-slide-down">
+            <ng-container *ngIf="isLoggedIn; else mobileLoggedOut">
+                <a routerLink="/chat" 
+                   (click)="toggleMobileMenu()"
+                   routerLinkActive="bg-indigo-50 text-indigo-600"
+                   class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all">
+                    💬 Chat
+                </a>
+                <a routerLink="/events" 
+                   (click)="toggleMobileMenu()"
+                   routerLinkActive="bg-indigo-50 text-indigo-600"
+                   class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all">
+                    📅 Events
+                </a>
+                <a routerLink="/games" 
+                   (click)="toggleMobileMenu()"
+                   routerLinkActive="bg-indigo-50 text-indigo-600"
+                   class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all">
+                    🎮 Games
+                </a>
+                <a *ngIf="(currentUser$ | async)?._id"
+                   [routerLink]="['/profile', (currentUser$ | async)?._id]"
+                   (click)="toggleMobileMenu()"
+                   routerLinkActive="bg-indigo-50 text-indigo-600"
+                   class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all">
+                    👤 Profile
+                </a>
+                <button (click)="logout(); toggleMobileMenu()" 
+                        class="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                    🚪 Logout
+                </button>
+            </ng-container>
+            
+            <ng-template #mobileLoggedOut>
+                <a routerLink="/login" 
+                   (click)="toggleMobileMenu()"
+                   class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl transition-all">
+                    Login
+                </a>
+                <a routerLink="/register" 
+                   (click)="toggleMobileMenu()"
+                   class="block px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl text-center transition-all">
+                    Sign Up
+                </a>
+            </ng-template>
+        </div>
+    </nav>
+</header>
+
+<style>
+@keyframes slide-down {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-down {
+    animation: slide-down 0.3s ease-out;
+}
+</style>
